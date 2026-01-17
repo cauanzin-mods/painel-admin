@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  background:#05060a;
+  color:#fff;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card{
+  background:#0b0f1a;
+  padding:24px;
+  border-radius:18px;
+  width:340px;
+  box-shadow:0 0 35px #22c55e;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+}
+
+.pause{background:#facc15;color:#000}
+.play{background:#22c55e;color:#000}
+.ban{background:#ef4444;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h3>👑 Painel Admin</h3>
+
+  <p id="info">Nenhuma KEY</p>
+
+  <button class="pause" onclick="pausar()">⏸️ PAUSAR KEY</button>
+  <button class="play" onclick="retomar()">▶️ RETOMAR KEY</button>
+  <button class="ban" onclick="banir()">⛔ BANIR KEY</button>
+</div>
+
+<script>
+function carregar(){
+  let data = JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(!data){
+    info.innerText="Nenhuma KEY gerada";
+    return;
+  }
+
+  info.innerHTML=`
+  🔑 KEY: <b>${data.key}</b><br>
+  ⏳ Dias: ${data.dias}<br>
+  🚫 Banida: ${data.banida ? "SIM":"NÃO"}<br>
+  ⏸️ Pausada: ${data.pausada ? "SIM":"NÃO"}
+  `;
+}
+
+function pausar(){
+  let d = JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(d && !d.pausada && d.ativada){
+    d.pausada = true;
+    d.pauseInicio = Date.now();
+    localStorage.setItem("KEY_DATA", JSON.stringify(d));
+  }
+  carregar();
+}
+
+function retomar(){
+  let d = JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(d && d.pausada){
+    let tempoPausado = Date.now() - d.pauseInicio;
+    d.expira += tempoPausado;
+    d.pausada = false;
+    d.pauseInicio = null;
+    localStorage.setItem("KEY_DATA", JSON.stringify(d));
+  }
+  carregar();
+}
+
+function banir(){
+  let d = JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(d){
+    d.banida = true;
+    localStorage.setItem("KEY_DATA", JSON.stringify(d));
+  }
+  carregar();
+}
+
+carregar();
+</script>
+
+</body>
+</html>
